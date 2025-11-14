@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bill Analyzer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #74ABE2, #5563DE);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      position: relative;
+    }
+
+    /* 🕒 Clock */
+    #clock {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: bold;
+      backdrop-filter: blur(5px);
+    }
+
+    /* 📦 Upload Card */
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 25px;
+      width: 420px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 28px;
+    }
+
+    input[type="file"] {
+      margin: 15px 0;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      width: 100%;
+      background-color: #fff;
+      color: #333;
+      cursor: pointer;
+    }
+
+    button, .btn-view {
+      background-color: #fff;
+      color: #333;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      text-decoration: none;
+      display: inline-block;
+      width: 160px;
+      text-align: center;
+    }
+
+    button:hover, .btn-view:hover {
+      background-color: #eee;
+      transform: translateY(-2px);
+    }
+
+    .result {
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    /* ✅ Success Popup */
+    .popup {
+      display: none;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #4CAF50;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      animation: fadeInOut 3s ease-in-out;
+      font-weight: bold;
+      z-index: 1000;
+    }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(-20px); }
+      10% { opacity: 1; transform: translateY(0); }
+      90% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-20px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 🕒 Live Clock -->
+  <div id="clock"></div>
+
+  <!-- ✅ Success Popup -->
+  {% if result %}
+  <div class="popup" id="successPopup">✅ Bill uploaded and analyzed successfully!</div>
+  {% endif %}
+
+  <div class="container">
+    <h2>🧾 Bill Analyzer</h2>
+
+    <form method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; align-items: center;">
+      {% csrf_token %}
+      <input type="file" name="bill" accept=".jpg,.jpeg,.png,.pdf" required>
+      <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <button type="submit">Analyze</button>
+        <a href="{% url 'bill_history' %}" class="btn-view">View All Bills</a>
+      </div>
+    </form>
+
+    {% if result %}
+      <div class="result">
+        <h3>📊 Extracted Details</h3>
+        <p><strong>Shop Name:</strong> {{ result.name }}</p>
+        <p><strong>Address:</strong> {{ result.address }}</p>
+        <p><strong>Total Amount:</strong> ₹{{ result.total }}</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <script>
+    // 🕒 Live Clock
+    function updateClock() {
+      const now = new Date();
+      const options = { 
+        weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: true 
+      };
+      document.getElementById('clock').textContent = "🕒 " + now.toLocaleString('en-IN', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ✅ Show Success Popup
+    window.onload = function() {
+      const popup = document.getElementById("successPopup");
+      if (popup) {
+        popup.style.display = "block";
+        setTimeout(() => { popup.style.display = "none"; }, 3000);
+      }
+    };
+  </script>
+</body>
+</html>
+

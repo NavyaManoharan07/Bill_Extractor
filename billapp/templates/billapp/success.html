@@ -1,0 +1,6 @@
+<h2>Bill Uploaded Successfully!</h2>
+<p><strong>Shop Name:</strong> {{ bill.shop_name }}</p>
+<p><strong>Address:</strong> {{ bill.address }}</p>
+<p><strong>Total Amount:</strong> {{ bill.total_amount }}</p>
+<p><img src="{{ bill.image.url }}" alt="Bill Image" width="300"></p>
+<a href="{% url 'upload_bill' %}">Upload another bill</a>
